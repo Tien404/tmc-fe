@@ -5,7 +5,7 @@ export function CameraScanner({
   onScan,
   onError,
 }: {
-  onScan: (token: string) => void
+  onScan: (token: string) => boolean
   onError: (error: string) => void
 }) {
   const video = useRef<HTMLVideoElement>(null)
@@ -16,7 +16,8 @@ export function CameraScanner({
     if (!preview) return
 
     let cancelled = false
-    let scanned = false
+    let lastToken = ''
+    let lastSeenAt = 0
     let stream: MediaStream | undefined
     let controls: IScannerControls | undefined
 
@@ -50,11 +51,17 @@ export function CameraScanner({
         controls = await new BrowserQRCodeReader().decodeFromStream(
           stream,
           element,
-          (result, _error, scanner) => {
-            if (!result || cancelled || scanned) return
-            scanned = true
-            scanner.stop()
-            onScan(result.getText())
+          (result) => {
+            if (cancelled) return
+            const now = performance.now()
+            if (!result) {
+              if (now - lastSeenAt >= 1000) lastToken = ''
+              return
+            }
+            lastSeenAt = now
+            const token = result.getText()
+            if (token === lastToken) return
+            if (onScan(token)) lastToken = token
           },
         )
         if (cancelled) stopCamera()

@@ -75,9 +75,10 @@ export function KioskPage() {
 
   const onScan = useCallback(
     (value: string) => {
-      setScanning(false)
+      if (submitting.current || !value.trim()) return false
       setToken('')
       void checkIn(value)
+      return true
     },
     [checkIn],
   )
