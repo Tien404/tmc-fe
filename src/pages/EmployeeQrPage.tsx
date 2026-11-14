@@ -117,7 +117,7 @@ export function EmployeeQrPage({
           {(qr || loadFailed) && (
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-sm">
               {qr && (
-                <p className="text-slate-600">
+                <p className="text-slate-600 text-base">
                   Auto-refresh in{' '}
                   <span className="tabular-nums">{secondsUntilRefresh}s</span>.
                 </p>
