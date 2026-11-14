@@ -17,7 +17,7 @@ export function JournalTable({ events, error, onRefresh }: JournalTableProps) {
             Recent gate activity
           </h2>
         </div>
-        <Button className="gap-2" variant="secondary" onClick={onRefresh}>
+        <Button className="hidden! gap-2" variant="secondary" onClick={onRefresh}>
           <RefreshCw aria-hidden="true" className="size-4 shrink-0" />
           Refresh
         </Button>
