@@ -3,7 +3,7 @@ import { RefreshCw } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import { api } from '../services/api'
+import { api, ApiError } from '../services/api'
 
 import type { Employee, QRCodeData } from '../types/employee'
 
@@ -12,9 +12,11 @@ const QR_REFRESH_SECONDS = 30
 export function EmployeeQrPage({
   employee,
   onSignOut,
+  onSessionExpired,
 }: {
   employee: Employee
   onSignOut: () => void
+  onSessionExpired: () => void
 }) {
   const [qr, setQr] = useState<QRCodeData | null>(null)
   const [image, setImage] = useState('')
@@ -43,7 +45,13 @@ export function EmployeeQrPage({
         setImage(dataUrl)
         setError('')
         setLoadFailed(false)
-      } catch {
+      } catch (error) {
+        if (cancelled) return
+        if (error instanceof ApiError && error.status === 401) {
+          toast.error('Your session has expired. Please sign in again.')
+          onSessionExpired()
+          return
+        }
         if (!cancelled) {
           setLoadFailed(true)
           const detail = 'Unable to load your QR code. Please try again.'
@@ -67,7 +75,7 @@ export function EmployeeQrPage({
       cancelled = true
       window.clearInterval(timer)
     }
-  }, [employee.id, refresh])
+  }, [employee.id, refresh, onSessionExpired])
 
   async function copyToken(token: string) {
     try {

@@ -1,3 +1,12 @@
+export class ApiError extends Error {
+  readonly status: number
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
 export async function api<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(
     path,
@@ -18,7 +27,7 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
       typeof data.message === 'string'
         ? data.message
         : requestError(path, response.status)
-    throw new Error(error)
+    throw new ApiError(error, response.status)
   }
   if (data === undefined) {
     throw new Error('The service returned an invalid response.')
@@ -28,10 +37,8 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
 
 function requestError(path: string, status: number) {
   const service = path.startsWith('/identity/') ? 'Identity' : 'Check-in'
-  const request = `${service} request failed (HTTP ${status}).`
-  return status >= 500
-    ? `${request} Check that the ${service} service is running.`
-    : request
+  const request = `${service} request failed (HTTP ${status})`
+  return status >= 500 ? `${request} Check ${service} service.` : request
 }
 
 export function message(error: unknown) {

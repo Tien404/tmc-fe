@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../components/ui/Button'
 import { toast } from 'react-toastify'
-import { api } from '../services/api'
+import { api, message } from '../services/api'
 import type { Employee } from '../types/employee'
 
 export function EmployeeLoginPage({
@@ -17,29 +17,16 @@ export function EmployeeLoginPage({
     const employeeId = form.get('employeeId')
     if (typeof employeeId !== 'string' || !employeeId.trim()) return
     const id = Number(employeeId.trim())
-    if (form.get('password') !== '1') {
-      const detail = 'Incorrect password.'
-      setError(detail)
-      toast.error(detail, { toastId: detail })
-      return
-    }
     setBusy(true)
     setError('')
     try {
-      const employees = await api<Employee[]>('/identity/api/employees')
-      const employee = employees.find(
-        (entry) => entry.id === id && entry.active,
-      )
-      if (!employee) {
-        const detail =
-          'Employee ID not found or inactive. Check your ID and try again.'
-        setError(detail)
-        toast.error(detail, { toastId: detail })
-        return
-      }
+      const employee = await api<Employee>('/identity/api/auth/login', {
+        employeeId: id,
+        password: form.get('password'),
+      })
       onSignIn(employee)
-    } catch {
-      const detail = 'Unable to verify your employee ID. Please try again.'
+    } catch (error) {
+      const detail = message(error)
       setError(detail)
       toast.error(detail, { toastId: detail })
     } finally {

@@ -20,5 +20,7 @@ npm ci
 npm run dev
 ```
 
-- [Employee sign-in](http://127.0.0.1:5173/employee) — use demo employee ID `1` or `2` and password `1`.
+- [Employee sign-in](http://127.0.0.1:5173/employee) — use demo employee ID `1` or `2` and password `1` after applying Identity's authentication SQL scripts.
 - [Kiosk](http://127.0.0.1:5173/kiosk)
+
+Employee login is verified by Identity Service. An HttpOnly cookie restores the session after reloading.
